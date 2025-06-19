@@ -212,7 +212,7 @@
   ////
   connect: {
     endpoints: [
-      tcp/fc94:e4f9:1a77:26f:9736:80c3:640f:d220:7447
+      "tcp/fc94:e4f9:1a77:26f:9736:80c3:640f:d220:7447"
       // "<proto>/<ip>:<port>"
     ]
   },
