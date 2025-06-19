@@ -1,0 +1,9 @@
+services:
+        zenoh-bridge-ros2dds-g1:
+                image: eclipse/zenoh-bridge-ros2dds:latest
+                container_name: zenoh-g1-container
+                network_mode: "host"
+                volumes:
+                        - ./volumes/g1_config.json5:/g1_config.json5
+                        - ./volumes/entrypoint.sh:/entrypoint.sh
+                restart: always
