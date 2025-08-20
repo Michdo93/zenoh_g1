@@ -232,9 +232,9 @@
   ////
   //// Configure the scouting mechanisms and their behaviours
   ////
-  //scouting: {
+  scouting: {
   //  /// The UDP multicast scouting configuration.
-  //  multicast: {
+   multicast: {
   //    /// Whether multicast scouting is enabled or not
   //    enabled: true,
   //    /// The socket which should be used for multicast scouting
@@ -244,12 +244,12 @@
   //    /// Which type of Zenoh instances to automatically establish sessions with upon discovery on UDP multicast.
   //    /// Accepts a single value or different values for router, peer and client.
   //    /// Each value is an array containing values "peer", "router" and "client".
-  //    autoconnect: { router: [], peer: ["router","peer"] },
+     autoconnect: { router: "router" },
   //    /// Whether or not to listen for scout messages on UDP multicast and reply to them.
   //    listen: true,
-  //  },
+   },
   //  /// The gossip scouting configuration.
-  //  gossip: {
+   gossip: {
   //    /// Whether gossip scouting is enabled or not
   //    enabled: true,
   //    /// When true, gossip scouting information is propagated multiple hops to all nodes in the local network.
@@ -261,8 +261,8 @@
   //    /// Which type of Zenoh instances to automatically establish sessions with upon discovery on gossip.
   //    /// Accepts a single value or different values for router, peer and client.
   //    /// Each value is an array containing values "peer", "router" and "client".
-  //    autoconnect: { router: [], peer: ["router","peer"] },
-  //  },
-  //},
+     autoconnect: { router: "router" },
+   },
+  },
 
 }
