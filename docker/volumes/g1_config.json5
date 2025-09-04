@@ -116,12 +116,54 @@
       ////
       //// reliable_routes_blocking: When true, the publications from a RELIABLE DDS Writer will be
       ////                           routed to zenoh using the CongestionControl::Block option.
-      ////                           Meaning the routing will be blocked in case of network congestion,
-      ////                           blocking the DDS Reader and the RELIABLE DDS Writer in return.
-      ////                           When false (or for BERST_EFFORT DDS Writers), CongestionControl::Drop
-      ////                           is used, meaning the route might drop some data in case of congestion.
+      ////                           For router, set to true to ensure reliable delivery
       ////
-      reliable_routes_blocking: false,
+      reliable_routes_blocking: true,
+
+      ////
+      //// Performance optimizations for router role
+      ////
+      // Limit high-frequency topics to prevent network congestion
+      pub_max_frequencies: [
+        "/tf=30",              // Transform data at 30Hz max
+        "/tf_static=1",        // Static transforms rarely change
+        ".*/scan=10",          // Laser scan at 10Hz
+        ".*/image.*=5",        // Image topics at 5Hz
+        ".*/pointcloud=5",     // Point clouds at 5Hz
+        "/joint_states=20",    // Joint states at 20Hz
+        "/odom=20"             // Odometry at 20Hz
+      ],
+
+      // Set priorities for critical topics
+      pub_priorities: [
+        "/cmd_vel=1:express",     // Highest priority for velocity commands
+        "/emergency_stop=1:express", // Emergency stop highest priority
+        "/tf=2:express",          // Transform data high priority
+        "/joint_states=3",        // Joint states medium-high priority
+        "/odom=3",               // Odometry medium-high priority
+        "/scan=4",               // Sensor data medium priority
+        "/rosout=7",             // Logging lowest priority
+        "/parameter_events=7"     // Parameter events lowest priority
+      ],
+
+      // Filter out unnecessary traffic for better performance
+      deny: {
+        publishers: [
+          "/rosout",               // Reduce logging traffic
+          "/parameter_events",     // Reduce parameter events
+          ".*/bond"                // Filter bond messages
+        ],
+        subscribers: [
+          "/rosout"                // No need to route rosout subscriptions
+        ],
+        service_servers: [
+          ".*/describe_parameters", // Reduce parameter introspection
+          ".*/get_parameter_types"
+        ],
+        service_clients: [],
+        action_servers: [],
+        action_clients: []
+      },
 
       ////
       //// queries_timeout: Timeouts configuration for various Zenoh queries.
@@ -168,13 +210,17 @@
       //// `ZENOH_RUNTIME` environment variable. See https://docs.rs/zenoh-runtime/latest/zenoh_runtime/enum.ZRuntime.html
       ////
 
+      //// Increase thread counts for router to handle more connections
       //// work_thread_num: The number of worker thread in the asynchronous runtime will use. (default: 2)
       ////                  Only for a plugin, no effect on a bridge.
-      // work_thread_num: 2,
+      work_thread_num: 4,
 
       //// max_block_thread_num: The number of blocking thread in the asynchronous runtime will use. (default: 50)
       ////                       Only for a plugin, no effect on a bridge.
-      // max_block_thread_num: 50,
+      max_block_thread_num: 100,
+
+      //// Optimize cache for transient local publishers in router role
+      transient_local_cache_multiplier: 20,
     },
 
     ////
@@ -203,18 +249,19 @@
 
   ////
   //// mode: The bridge's mode (router, peer or client)
+  //// G1 acts as router to provide central routing for all clients
   ////
-  mode: "peer",
+  mode: "router",
 
   ////
   //// Which endpoints to connect to. E.g. tcp/localhost:7447.
-  //// By configuring the endpoints, it is possible to tell zenoh which remote router or other zenoh-bridge-ros2dds to connect to at startup.
+  //// Router typically doesn't need to connect to other endpoints - clients connect to it
   ////
-  connect: {
-    endpoints: [
-      // "<proto>/<ip>:<port>"
-    ]
-  },
+  // connect: {
+  //   endpoints: [
+  //     // "<proto>/<ip>:<port>"
+  //   ]
+  // },
 
   ////
   //// Which endpoints to listen on.
@@ -223,46 +270,47 @@
   //// In 'router' mode (default) the zenoh-bridge-ros2dds is listening by default on `tcp/0.0.0.0:7447` (`0.0.0.0` meaning all the available network interfaces)
   ////
   listen: {
-   endpoints: [
-    "tcp/[fc94:fc8f:3ba9:4680:9e8e:b793:9800:a61d]:7447",
-     // "<proto>/<ip>:<port>"
-   ]
+    endpoints: [
+      // Listen on all interfaces for maximum connectivity
+      "tcp/0.0.0.0:7447",
+      // Also listen on IPv6 if available
+      "tcp/[::]:7448",
+      // "<proto>/<ip>:<port>"
+    ]
   },
 
   ////
   //// Configure the scouting mechanisms and their behaviours
   ////
   scouting: {
-  //  /// The UDP multicast scouting configuration.
-   multicast: {
-  //    /// Whether multicast scouting is enabled or not
-  //    enabled: true,
-  //    /// The socket which should be used for multicast scouting
-  //    address: "224.0.0.224:7446",
-  //    /// The network interface which should be used for multicast scouting
-  //    interface: "auto", // If not set or set to "auto" the interface if picked automatically
-  //    /// Which type of Zenoh instances to automatically establish sessions with upon discovery on UDP multicast.
-  //    /// Accepts a single value or different values for router, peer and client.
-  //    /// Each value is an array containing values "peer", "router" and "client".
-     autoconnect: { router: ["router"] },
-  //    /// Whether or not to listen for scout messages on UDP multicast and reply to them.
-  //    listen: true,
-   },
-  //  /// The gossip scouting configuration.
-   gossip: {
-  //    /// Whether gossip scouting is enabled or not
-  //    enabled: true,
-  //    /// When true, gossip scouting information is propagated multiple hops to all nodes in the local network.
-  //    /// When false, gossip scouting information is only propagated to the next hop.
-  //    /// Activating multihop gossip implies more scouting traffic and a lower scalability.
-  //    /// It mostly makes sense when using "linkstate" routing mode where all nodes in the subsystem don't have
-  //    /// direct connectivity with each other.
-  //    multihop: false,
-  //    /// Which type of Zenoh instances to automatically establish sessions with upon discovery on gossip.
-  //    /// Accepts a single value or different values for router, peer and client.
-  //    /// Each value is an array containing values "peer", "router" and "client".
-     autoconnect: { router: ["router"] },
-   },
+    /// The UDP multicast scouting configuration.
+    multicast: {
+      /// Router enables multicast scouting to be discoverable
+      enabled: true,
+      /// Use standard multicast address
+      address: "224.0.0.224:7446",
+      /// Auto-select network interface
+      interface: "auto",
+      /// Router can connect to other routers and accept clients/peers
+      autoconnect: { 
+        router: ["router"], 
+        peer: ["client", "peer"]
+      },
+      /// Router actively listens and responds to scout messages
+      listen: true,
+    },
+    /// The gossip scouting configuration.
+    gossip: {
+      /// Enable gossip scouting for router discovery
+      enabled: true,
+      /// Enable multihop for better router mesh connectivity
+      multihop: true,
+      /// Router can connect to other routers and accept clients/peers
+      autoconnect: { 
+        router: ["router"], 
+        peer: ["client", "peer"]
+      },
+    },
   },
 
 }
