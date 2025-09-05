@@ -260,10 +260,8 @@
   ////
   connect: {
     endpoints: [
-      // Connect to G1 router on primary IPv4 interface
-      "tcp/[fc94:fc8f:3ba9:4680:9e8e:b793:9800:a61d]:7447",
-      // Fallback to IPv6 if available
-      "tcp/[fc94:fc8f:3ba9:4680:9e8e:b793:9800:a61d]:7448",
+      // Connect to G1 router on IPv4 interface
+      "tcp/192.168.1.77:7447",
       // Add more G1 router endpoints as needed
       // "<proto>/<ip>:<port>"
     ]
