@@ -136,12 +136,13 @@
 
       // Set priorities for critical topics
       pub_priorities: [
-        "/cmd_vel=1:express",     // Highest priority for velocity commands
+        "/tf=1:express",          // Transform data HIGHEST priority for RViz2
+        "/tf_static=1:express",   // Static transforms HIGHEST priority
+        "/cmd_vel=1:express",     // Velocity commands also highest priority
         "/emergency_stop=1:express", // Emergency stop highest priority
-        "/tf=2:express",          // Transform data high priority
-        "/joint_states=3",        // Joint states medium-high priority
-        "/odom=3",               // Odometry medium-high priority
-        "/scan=4",               // Sensor data medium priority
+        "/joint_states=2",        // Joint states high priority
+        "/odom=2",               // Odometry high priority
+        "/scan=3",               // Sensor data medium priority
         "/rosout=7",             // Logging lowest priority
         "/parameter_events=7"     // Parameter events lowest priority
       ],
