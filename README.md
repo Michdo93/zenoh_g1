@@ -13,7 +13,7 @@ The Zenoh ROS 2 DDS bridge allows you to:
 ## Prerequisites
 
 - Linux system (Ubuntu recommended)
-- Docker and Docker Compose (for containerized deployment)
+- Docker-CE and Docker Compose (for containerized deployment)
 - ROS 2 installation (optional, for native deployment)
 - Network connectivity between machines (if using distributed setup)
 
@@ -24,62 +24,54 @@ zenoh_g1/
 ├── docker/
 │   ├── docker-compose.yaml     # Docker compose configuration
 │   └── volumes/
-│       ├── brooklyn_config.json5   # Brooklyn robot configuration
-│       ├── entrypoint.sh          # Docker container entrypoint
-│       ├── g1_config.json5        # G1 robot configuration
-│       └── rosject_config.json5   # ROSject configuration
-├── install_zenoh.sh           # Script to install Zenoh natively
-└── run_zenoh_rosject.sh       # Script to run Zenoh for ROSject
+│       ├── entrypoint_g1.sh       # Docker container entrypoint for G1
+│       ├── entrypoint_local.sh    # Docker container entrypoint for local
+│       ├── g1_config.json5        # G1 zenoh configuration
+│       ├── local_config.json5   # Local zenoh configuration
 ```
 
-## Installation
-
-### Option 1: Docker Deployment (Recommended)
+## Deployment
 
 1. Clone this repository:
 ```bash
-git clone https://github.com/yourusername/zenoh_g1.git
-cd zenoh_g1
+git clone -b g1_training https://github.com/theconstructcore/zenoh_g1.git
 ```
 
-2. Start the Zenoh bridge using Docker Compose:
+### G1
+2. Start the Zenoh bridge using Docker Compose for G1:
 ```bash
-cd docker
-docker-compose up -d
+cd zenoh_g1/docker
+docker-compose -f docker-compose-g1.yaml up -d
 ```
 
-This will start the Zenoh bridge in a container with the G1 configuration.
+This will start the Zenoh bridge (router mode) in a container in the background with the G1 configuration.
 
-### Option 2: Native Installation
-
-1. Clone this repository:
+### Local Machine (or any other robot)
+3. Start the Zenoh bridge using Docker Compose for local PC:
 ```bash
-git clone https://github.com/yourusername/zenoh_g1.git
-cd zenoh_g1
+cd zenoh_g1/docker
+docker-compose -f docker-compose-local.yaml up -d
 ```
 
-2. Run the installation script:
-```bash
-./install_zenoh.sh
-```
+This will start the Zenoh bridge (client mode) in a container in the background with the local configuration.
 
-This will add the Eclipse Zenoh repository and install the `zenoh-bridge-ros2dds` package.
 
 ## Configuration
 
-The main configuration file is located at `docker/volumes/g1_config.json5`. Key configuration options include:
+The main configuration files are located at `docker/volumes/g1_config.json5` and `docker/volumes/local_config.json5`. Key configuration options include:
 
 ### Basic Settings
 
 - **Node Name**: `zenoh_bridge_ros2dds_g1` - The ROS 2 node name for the bridge
 - **DDS Domain**: `0` - The DDS domain ID to bridge
-- **Mode**: `peer` - Zenoh operation mode (can be `router`, `peer`, or `client`)
+- **Mode**: `peer` - Zenoh operation mode (can be `router`, `peer`, or `client`). The G1 is the router, local is client.
 
 ### Network Configuration
 
-The bridge is configured to listen on:
-- TCP port 7447 on all IPv4 interfaces: `tcp/0.0.0.0:7447`
-- TCP port 7447 on IPv6: `tcp/[fc94:e4f9:1a77:26f:9736:80c3:640f:d220]:7447`
+The G1 bridge is configured to listen on:
+- TCP port 7447 on local IPv4 interface: `tcp/192.168.1.77:7447` # Change IP for your G1's IP in your network
+The local bridge is configured to connect to:
+- `tcp/192.168.1.77:7447` # Cange IP for your G1's IP in your network
 
 ### Topic Filtering
 
@@ -97,57 +89,19 @@ allow: {
 }
 ```
 
-## Usage
+## View logs
 
-### Using Docker
-
-1. **Start the bridge**:
 ```bash
-cd docker
-docker-compose up -d
+docker logs zenoh-g1-container -f
+```
+```bash
+docker logs zenoh-local-container -f 
 ```
 
-2. **View logs**:
+## Stop the bridge
 ```bash
-docker logs zenoh-g1-container
+docker-compose -f /path/to/docker-compose-g1/local.yaml down
 ```
-
-3. **Stop the bridge**:
-```bash
-docker-compose down
-```
-
-### Using Native Installation
-
-For ROSject environments:
-```bash
-./run_zenoh_rosject.sh
-```
-
-For custom configurations:
-```bash
-zenoh-bridge-ros2dds -c /path/to/your/config.json5
-```
-
-## Connecting Multiple Robots/Systems
-
-To connect multiple systems:
-
-1. **On the robot** (e.g., G1):
-   - Use the provided G1 configuration
-   - Ensure the listen endpoints are accessible
-
-2. **On remote machines**:
-   - Create a configuration that connects to the robot:
-   ```json5
-   connect: {
-     endpoints: ["tcp/<robot-ip>:7447"]
-   }
-   ```
-
-3. **For cloud deployment**:
-   - Deploy a Zenoh router in the cloud
-   - Configure both robot and remote machines to connect to the cloud router
 
 ## Performance Tuning
 
@@ -180,17 +134,6 @@ pub_priorities: ["/scan=1:express", "/pose=2", "/rosout=7"]
    - Verify topic names match the regex patterns
    - Use `ros2 topic list` to see available topics
 
-## Advanced Configuration
-
-### Multiple Robot Configurations
-
-The repository includes configurations for different robots:
-- `g1_config.json5` - G1 robot configuration
-- `brooklyn_config.json5` - Brooklyn robot configuration
-- `rosject_config.json5` - Configuration for ROSject environments
-
-To use a different configuration, modify the `docker-compose.yaml` file to mount the appropriate config file.
-
 ### Custom Configurations
 
 Create your own configuration by copying and modifying one of the existing configurations. Key parameters to adjust:
@@ -198,14 +141,6 @@ Create your own configuration by copying and modifying one of the existing confi
 - `domain` - DDS domain ID
 - `listen/connect` endpoints - Network configuration
 - `allow/deny` lists - Topic filtering
-
-## Contributing
-
-Contributions are welcome! Please submit pull requests or open issues for bug reports and feature requests.
-
-## License
-
-[Add your license information here]
 
 ## References
 
