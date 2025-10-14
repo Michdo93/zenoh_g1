@@ -5,5 +5,5 @@ services:
                 network_mode: "host"
                 volumes:
                         - ./volumes/local_config.json5:/local_config.json5
-                        - ./volumes/entrypoint_local.sh:/entrypoint_local.sh
+                        - ./volumes/entrypoint_local.sh:/entrypoint.sh
                 restart: always
