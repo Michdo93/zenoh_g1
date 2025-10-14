@@ -214,11 +214,11 @@
       //// Client-optimized thread counts (lower than router)
       //// work_thread_num: The number of worker thread in the asynchronous runtime will use. (default: 2)
       ////                  Only for a plugin, no effect on a bridge.
-      work_thread_num: 2,
+      // work_thread_num: 2,
 
       //// max_block_thread_num: The number of blocking thread in the asynchronous runtime will use. (default: 50)
       ////                       Only for a plugin, no effect on a bridge.
-      max_block_thread_num: 25,
+      // max_block_thread_num: 25,
 
       //// Smaller cache for client role
       transient_local_cache_multiplier: 5,
