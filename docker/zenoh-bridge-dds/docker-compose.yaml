@@ -1,0 +1,18 @@
+services:
+        zenoh-bridge-dds-0:
+                image: eclipse/zenoh-bridge-dds:latest
+                container_name: zenoh-g1-dds-0
+                network_mode: "host"
+                volumes:
+                        - ./volumes/dds_0_config.json5:/dds_0_config.json5
+                        - ./volumes/entrypoint_dds_0.sh:/entrypoint.sh
+        zenoh-bridge-dds-1:
+                image: eclipse/zenoh-bridge-dds:latest
+                container_name: zenoh-g1-dds-1
+                network_mode: "host"
+                volumes:
+                        - /var/lib/theconstruct.rrl:/var/lib/theconstruct.rrl
+                        - ./volumes/dds_1_config.json5:/dds_1_config.json5
+                        - ./volumes/entrypoint_dds_1.sh:/entrypoint.sh
+                environment:
+                        - CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds_husarnet.xml
