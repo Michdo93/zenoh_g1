@@ -166,9 +166,9 @@
   //// By configuring the endpoints, it is possible to tell zenoh which are the endpoints that other routers, 
   //// peers, or client can use to establish a zenoh session.
   ////
-  listen: {
-    endpoints: [
-      // "<proto>/<ip>:<port>"
-    ]
-  },
+  // listen: {
+  //   endpoints: [
+  //     // "<proto>/<ip>:<port>"
+  //   ]
+  // },
 }
