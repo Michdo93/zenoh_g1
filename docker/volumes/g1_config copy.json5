@@ -13,7 +13,7 @@
       //// nodename: A ROS node name to be used by this bridge.
       ////            Default: "zenoh_bridge_ros2dds"
       ////
-      nodename: "zenoh_bridge_dds_1",
+      nodename: "zenoh_bridge_ros2dds_g1",
 
       ////
       //// namespace: A ROS namespace which:
@@ -28,7 +28,7 @@
       ////
       //// domain: The DDS Domain ID. By default set to 0, or to "$ROS_DOMAIN_ID" is this environment variable is defined.
       ////
-      domain: 1,
+      domain: 0,
 
       ////
       //// ros_localhost_only: If set to true, the DDS discovery and traffic will occur only on the localhost interface (127.0.0.1).
@@ -118,47 +118,47 @@
       ////                           routed to zenoh using the CongestionControl::Block option.
       ////                           For router, set to true to ensure reliable delivery
       ////
-      // reliable_routes_blocking: true,
+      reliable_routes_blocking: true,
 
       ////
       //// Performance optimizations for router role
       ////
       // Limit high-frequency topics to prevent network congestion
-      // pub_max_frequencies: [
-      //   "/tf=30",              // Transform data at 30Hz max
-      //   "/tf_static=1",        // Static transforms rarely change
-      //   ".*/scan=10",          // Laser scan at 10Hz
-      //   ".*/image.*=5",        // Image topics at 5Hz
-      //   ".*/pointcloud=5",     // Point clouds at 5Hz
-      //   "/joint_states=20",    // Joint states at 20Hz
-      //   "/odom=20"             // Odometry at 20Hz
-      // ],
+      pub_max_frequencies: [
+        "/tf=30",              // Transform data at 30Hz max
+        "/tf_static=1",        // Static transforms rarely change
+        ".*/scan=10",          // Laser scan at 10Hz
+        ".*/image.*=5",        // Image topics at 5Hz
+        ".*/pointcloud=5",     // Point clouds at 5Hz
+        "/joint_states=20",    // Joint states at 20Hz
+        "/odom=20"             // Odometry at 20Hz
+      ],
 
       // Set priorities for critical topics
-      // pub_priorities: [
-      //   "/tf=1:express",          // Transform data HIGHEST priority for RViz2
-      //   "/tf_static=1:express",   // Static transforms HIGHEST priority
-      //   "/cmd_vel=1:express",     // Velocity commands also highest priority
-      // ],
+      pub_priorities: [
+        "/tf=1:express",          // Transform data HIGHEST priority for RViz2
+        "/tf_static=1:express",   // Static transforms HIGHEST priority
+        "/cmd_vel=1:express",     // Velocity commands also highest priority
+      ],
 
       // Filter out unnecessary traffic for better performance
-      // deny: {
-      //   publishers: [
-      //     "/rosout",               // Reduce logging traffic
-      //     "/parameter_events",     // Reduce parameter events
-      //     ".*/bond"                // Filter bond messages
-      //   ],
-      //   subscribers: [
-      //     "/rosout"                // No need to route rosout subscriptions
-      //   ],
-      //   service_servers: [
-      //     ".*/describe_parameters", // Reduce parameter introspection
-      //     ".*/get_parameter_types"
-      //   ],
-      //   service_clients: [],
-      //   action_servers: [],
-      //   action_clients: []
-      // },
+      deny: {
+        publishers: [
+          "/rosout",               // Reduce logging traffic
+          "/parameter_events",     // Reduce parameter events
+          ".*/bond"                // Filter bond messages
+        ],
+        subscribers: [
+          "/rosout"                // No need to route rosout subscriptions
+        ],
+        service_servers: [
+          ".*/describe_parameters", // Reduce parameter introspection
+          ".*/get_parameter_types"
+        ],
+        service_clients: [],
+        action_servers: [],
+        action_clients: []
+      },
 
       ////
       //// queries_timeout: Timeouts configuration for various Zenoh queries.
@@ -208,14 +208,14 @@
       //// Increase thread counts for router to handle more connections
       //// work_thread_num: The number of worker thread in the asynchronous runtime will use. (default: 2)
       ////                  Only for a plugin, no effect on a bridge.
-      // work_thread_num: 4,
+      work_thread_num: 4,
 
       //// max_block_thread_num: The number of blocking thread in the asynchronous runtime will use. (default: 50)
       ////                       Only for a plugin, no effect on a bridge.
-      // max_block_thread_num: 100,
+      max_block_thread_num: 100,
 
       //// Optimize cache for transient local publishers in router role
-      // transient_local_cache_multiplier: 20,
+      transient_local_cache_multiplier: 20,
     },
 
     ////
@@ -246,18 +246,17 @@
   //// mode: The bridge's mode (router, peer or client)
   //// G1 acts as router to provide central routing for all clients
   ////
-  mode: "peer",
+  mode: "router",
 
   ////
   //// Which endpoints to connect to. E.g. tcp/localhost:7447.
   //// Router typically doesn't need to connect to other endpoints - clients connect to it
   ////
-  connect: {
-    endpoints: [
-      "tcp/127.0.0.1:7440"
-      // "<proto>/<ip>:<port>"
-    ]
-  },
+  // connect: {
+  //   endpoints: [
+  //     // "<proto>/<ip>:<port>"
+  //   ]
+  // },
 
   ////
   //// Which endpoints to listen on.
@@ -265,47 +264,47 @@
   //// peers, or client can use to establish a zenoh session.
   //// In 'router' mode (default) the zenoh-bridge-ros2dds is listening by default on `tcp/0.0.0.0:7447` (`0.0.0.0` meaning all the available network interfaces)
   ////
-  // listen: {
-  //   endpoints: [
-  //     // Listen on local IPv4 only
-  //     "tcp/192.168.1.77:7447",
-  //     // Also listen on IPv6 if available
-  //     // "<proto>/<ip>:<port>"
-  //   ]
-  // },
+  listen: {
+    endpoints: [
+      // Listen on local IPv4 only
+      "tcp/192.168.1.77:7447",
+      // Also listen on IPv6 if available
+      // "<proto>/<ip>:<port>"
+    ]
+  },
 
   ////
   //// Configure the scouting mechanisms and their behaviours
   ////
-  // scouting: {
-  //   /// The UDP multicast scouting configuration.
-  //   multicast: {
-  //     /// Router enables multicast scouting to be discoverable
-  //     enabled: true,
-  //     /// Use standard multicast address
-  //     address: "224.0.0.224:7446",
-  //     /// Auto-select network interface
-  //     interface: "auto",
-  //     /// Router can connect to other routers and accept clients/peers
-  //     autoconnect: { 
-  //       router: ["router"], 
-  //       peer: ["client", "peer"]
-  //     },
-  //     /// Router actively listens and responds to scout messages
-  //     listen: true,
-  //   },
-  //   /// The gossip scouting configuration.
-  //   gossip: {
-  //     /// Enable gossip scouting for router discovery
-  //     enabled: true,
-  //     /// Enable multihop for better router mesh connectivity
-  //     multihop: true,
-  //     /// Router can connect to other routers and accept clients/peers
-  //     autoconnect: { 
-  //       router: ["router"], 
-  //       peer: ["client", "peer"]
-  //     },
-  //   },
-  // },
+  scouting: {
+    /// The UDP multicast scouting configuration.
+    multicast: {
+      /// Router enables multicast scouting to be discoverable
+      enabled: true,
+      /// Use standard multicast address
+      address: "224.0.0.224:7446",
+      /// Auto-select network interface
+      interface: "auto",
+      /// Router can connect to other routers and accept clients/peers
+      autoconnect: { 
+        router: ["router"], 
+        peer: ["client", "peer"]
+      },
+      /// Router actively listens and responds to scout messages
+      listen: true,
+    },
+    /// The gossip scouting configuration.
+    gossip: {
+      /// Enable gossip scouting for router discovery
+      enabled: true,
+      /// Enable multihop for better router mesh connectivity
+      multihop: true,
+      /// Router can connect to other routers and accept clients/peers
+      autoconnect: { 
+        router: ["router"], 
+        peer: ["client", "peer"]
+      },
+    },
+  },
 
 }
