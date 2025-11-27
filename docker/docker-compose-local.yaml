@@ -1,0 +1,9 @@
+services:
+        zenoh-bridge-ros2dds:
+                image: eclipse/zenoh-bridge-ros2dds:latest
+                container_name: zenoh-local-container
+                network_mode: "host"
+                volumes:
+                        - ./volumes/local_config.json5:/local_config.json5
+                        - ./volumes/entrypoint_local.sh:/entrypoint.sh
+                restart: always

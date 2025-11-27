@@ -13,7 +13,7 @@
       //// nodename: A ROS node name to be used by this bridge.
       ////            Default: "zenoh_bridge_ros2dds"
       ////
-      nodename: "zenoh_bridge_ros2dds_rosject",
+      nodename: "zenoh_bridge_ros2dds_g1",
 
       ////
       //// namespace: A ROS namespace which:
@@ -28,7 +28,7 @@
       ////
       //// domain: The DDS Domain ID. By default set to 0, or to "$ROS_DOMAIN_ID" is this environment variable is defined.
       ////
-      domain: 0,
+      // domain: 0,
 
       ////
       //// ros_localhost_only: If set to true, the DDS discovery and traffic will occur only on the localhost interface (127.0.0.1).
@@ -121,7 +121,7 @@
       ////                           When false (or for BERST_EFFORT DDS Writers), CongestionControl::Drop
       ////                           is used, meaning the route might drop some data in case of congestion.
       ////
-      // reliable_routes_blocking: true,
+      reliable_routes_blocking: false,
 
       ////
       //// queries_timeout: Timeouts configuration for various Zenoh queries.
@@ -204,18 +204,17 @@
   ////
   //// mode: The bridge's mode (router, peer or client)
   ////
-  mode: "peer",
+  mode: "router",
 
   ////
   //// Which endpoints to connect to. E.g. tcp/localhost:7447.
   //// By configuring the endpoints, it is possible to tell zenoh which remote router or other zenoh-bridge-ros2dds to connect to at startup.
   ////
-  connect: {
-    endpoints: [
-      "tcp/fc94:e4f9:1a77:26f:9736:80c3:640f:d220:7447"
-      // "<proto>/<ip>:<port>"
-    ]
-  },
+  // connect: {
+  //   endpoints: [
+  //     // "<proto>/<ip>:<port>"
+  //   ]
+  // },
 
   ////
   //// Which endpoints to listen on.
@@ -223,11 +222,12 @@
   //// peers, or client can use to establish a zenoh session.
   //// In 'router' mode (default) the zenoh-bridge-ros2dds is listening by default on `tcp/0.0.0.0:7447` (`0.0.0.0` meaning all the available network interfaces)
   ////
-  // listen: {
-  //  endpoints: [
-  //    // "<proto>/<ip>:<port>"
-  //  ]
-  //},
+  listen: {
+   endpoints: [
+     // "<proto>/<ip>:<port>"
+     "tcp/[fc94:2b68:e2f7:ec5c:1a3:c629:b825:6bf6]:7457"
+   ]
+  },
 
   ////
   //// Configure the scouting mechanisms and their behaviours
